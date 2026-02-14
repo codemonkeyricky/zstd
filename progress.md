@@ -28,3 +28,8 @@
 - Consider migrating to Bzlmod for future compatibility
 - Test other build targets (libzstd, datagen, etc.)
 - Add more comprehensive tests if needed
+
+### Verification
+- Test script successfully runs and verifies compression/decompression functionality
+- Bazel-built zstd binary works correctly
+- All acceptance criteria met

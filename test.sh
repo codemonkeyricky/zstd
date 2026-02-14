@@ -37,7 +37,7 @@ ls -lh "$TEST_FILE"
 # Compress the file
 echo ""
 echo "Compressing file..."
-"$ZSTD_BIN" "$TEST_FILE" "$COMPRESSED_FILE"
+"$ZSTD_BIN" "$TEST_FILE" "$COMPRESSED_FILE" -f
 
 # Show compressed file size
 echo "Compressed file size:"
