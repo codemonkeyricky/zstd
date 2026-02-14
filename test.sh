@@ -1,62 +1,71 @@
 #!/bin/bash
 
 # Test script for Bazel-built zstd
-# This script tests compression and decompression using the zstd binary built by Bazel
+# This script tests compression and decompression of a simple payload
 
 set -e
 
 echo "=== Testing Bazel-built zstd ==="
 
+# Clean up any existing test files from previous runs
+rm -f test_payload.txt test_payload.txt.zst test_payload_decompressed.txt
+
+# Build zstd using Bazel
+echo "Building zstd with Bazel..."
+bazel build --enable_workspace //programs:zstd
+
+# Get the built zstd binary
+ZSTD_BIN="bazel-bin/programs/zstd"
+
 # Create a test payload
-TEST_PAYLOAD="Hello, this is a test payload for zstd compression testing. It contains some sample text that will be compressed and then decompressed to verify the Bazel build works correctly."
+TEST_FILE="test_payload.txt"
+COMPRESSED_FILE="test_payload.txt.zst"
+DECOMPRESSED_FILE="test_payload_decompressed.txt"
 
-echo "Test payload: $TEST_PAYLOAD"
+echo "Creating test payload..."
+echo "This is a test payload for zstd compression and decompression." > "$TEST_FILE"
+echo "It contains multiple lines of text to test the compression algorithm." >> "$TEST_FILE"
+echo "Line 1: Hello World" >> "$TEST_FILE"
+echo "Line 2: Testing zstd compression" >> "$TEST_FILE"
+echo "Line 3: Compress and decompress cycle" >> "$TEST_FILE"
+
+# Show original file size
 echo ""
+echo "Original file size:"
+ls -lh "$TEST_FILE"
 
-# Write payload to file
-TEST_FILE="test_input.txt"
-echo -n "$TEST_PAYLOAD" > "$TEST_FILE"
-echo "Created test file: $TEST_FILE"
+# Compress the file
+echo ""
+echo "Compressing file..."
+"$ZSTD_BIN" "$TEST_FILE" "$COMPRESSED_FILE"
 
-# Compress using Bazel-built zstd
-COMPRESSED_FILE="test_input.txt.zst"
-echo "Compressing with Bazel-built zstd..."
-./bazel-bin/programs/zstd -f "$TEST_FILE" "$COMPRESSED_FILE"
-echo "Compressed file: $COMPRESSED_FILE"
+# Show compressed file size
+echo "Compressed file size:"
+ls -lh "$COMPRESSED_FILE"
 
-# Check compressed file exists
-if [ ! -f "$COMPRESSED_FILE" ]; then
-    echo "ERROR: Compressed file not created!"
-    exit 1
-fi
+# Decompress the file
+echo ""
+echo "Decompressing file..."
+"$ZSTD_BIN" -f -d "$COMPRESSED_FILE" -o "$DECOMPRESSED_FILE"
 
-# Decompress using Bazel-built zstd
-DECOMPRESSED_FILE="test_output.txt"
-echo "Decompressing with Bazel-built zstd..."
-./bazel-bin/programs/zstd -f -d "$COMPRESSED_FILE" -o "$DECOMPRESSED_FILE"
-echo "Decompressed file: $DECOMPRESSED_FILE"
+# Show decompressed file size
+echo "Decompressed file size:"
+ls -lh "$DECOMPRESSED_FILE"
 
-# Check decompressed file exists
-if [ ! -f "$DECOMPRESSED_FILE" ]; then
-    echo "ERROR: Decompressed file not created!"
-    exit 1
-fi
-
-# Verify content matches
-echo "Verifying decompressed content..."
-if diff -q "$TEST_FILE" "$DECOMPRESSED_FILE" > /dev/null; then
-    echo "SUCCESS: Decompressed content matches original!"
+# Verify the decompressed file matches the original
+echo ""
+echo "Verifying decompressed file matches original..."
+if cmp -s "$TEST_FILE" "$DECOMPRESSED_FILE"; then
+    echo "✓ SUCCESS: Files match! Compression and decompression work correctly."
 else
-    echo "ERROR: Decompressed content does not match original!"
-    echo "Original:"
-    cat "$TEST_FILE"
-    echo "Decompressed:"
-    cat "$DECOMPRESSED_FILE"
+    echo "✗ FAILURE: Files do not match!"
     exit 1
 fi
 
-# Cleanup
+# Clean up
+echo ""
+echo "Cleaning up test files..."
 rm -f "$TEST_FILE" "$COMPRESSED_FILE" "$DECOMPRESSED_FILE"
-echo "Cleanup complete"
+
 echo ""
 echo "=== All tests passed! ==="

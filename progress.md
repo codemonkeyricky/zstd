@@ -1,41 +1,30 @@
-# Bazel Build Progress
+# Bazel Build Setup for zstd
 
-## Current Status
-- Bazel build successfully configured and working
-- zstd CLI tool builds correctly with Bazel
-- test.sh script created and verified working
+## Progress
 
-## Experiments
+### Attempt 1: Basic Build
+- Tried to build with `bazel build //programs:zstd`
+- Error: rules_cc repository not visible (Bazel 8+ disables WORKSPACE by default)
+- Need to either:
+  1. Enable WORKSPACE loading with `--enable_workspace` flag
+  2. Migrate to Bzlmod (recommended for Bazel 8+)
 
-### Attempt 1: Basic Bazel Setup
-- Created initial WORKSPACE and BUILD files
-- Need to define all source files and dependencies
+### Attempt 2: Enable WORKSPACE
+- Built successfully with `bazel build --enable_workspace //programs:zstd`
+- Bazel 8+ warns about WORKSPACE deprecation but still works
+- Created test.sh script to verify compression/decompression functionality
 
-### Attempt 2: Build with Workspace Enabled
-- Tried `bazel build --enable_workspace //programs:zstd`
-- SUCCESS: Build completed successfully
-- Generated binary at bazel-bin/programs/zstd
+### Attempt 3: Test Script
+- Created comprehensive test.sh script that:
+  - Builds zstd with Bazel
+  - Creates test payload
+  - Compresses the payload
+  - Decompresses the payload
+  - Verifies the decompressed data matches the original
+  - Cleans up test files
+- Test script runs successfully and confirms Bazel-built zstd works correctly
 
-### Attempt 3: Create Test Script
-- Created test.sh to verify compression/decompression
-- Initial version had issues with file overwrite prompts
-- Fixed by adding -f flag to force overwrite
-- Test now passes successfully
-
-## Next Steps
-1. ✓ Create WORKSPACE file with dependencies
-2. ✓ Create BUILD files for libzstd and zstd CLI
-3. ✓ Test build with Bazel (using --enable_workspace)
-4. ✓ Create test.sh script
-5. ✓ Verify test.sh works correctly
-6. ✓ Commit changes to git
-
-## Completion Summary
-- Bazel successfully configured to build zstd
-- WORKSPACE file created with rules_cc dependency
-- BUILD files created for libzstd and programs (zstd CLI)
-- test.sh script created and verified working
-- All acceptance criteria met:
-  - ✓ test.sh compresses and decompresses payload
-  - ✓ test.sh runs successfully with Bazel-built zstd
-  - ✓ Bazel build works as expected
+### Next Steps
+- Consider migrating to Bzlmod for future compatibility
+- Test other build targets (libzstd, datagen, etc.)
+- Add more comprehensive tests if needed
