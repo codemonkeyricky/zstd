@@ -1,0 +1,9 @@
+"""Zstd Bazel module"""
+
+bazel_dep(name = "rules_cc", version = "0.0.17")
+
+# External dependencies for linking
+# These are system libraries that should be available on the host system
+# local_path_dependency(name = "zlib", path = "/usr")
+# local_path_dependency(name = "lzma", path = "/usr")
+# local_path_dependency(name = "lz4", path = "/usr")
